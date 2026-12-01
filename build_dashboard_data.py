@@ -2,7 +2,7 @@
 Build data.js for the AMISP Feeder Mapping Dashboard from the comparison workbook.
 
 Usage:
-    python build_dashboard_data.py "comparison OTHER THAN KESCO_Nov.xlsx" --asof 03.11.2026 [--summary-sheet 03.11.2026]
+    python build_dashboard_data.py "comparison OTHER THAN KESCO_Nov.xlsx" --asof 24.11.2026 [--summary-sheet 24.11.2026]
 
 Open the workbook in Excel once and save it first (so Mapping's formulas are recalculated),
 then run this, then push index.html + data.js to GitHub.
@@ -17,7 +17,7 @@ MASTER_DISCOM = {"PVVNL": "PVVNL", "DVVNL": "DVVNL", "MVVNL": "MVVNL", "PUVVNL":
 ORDER = [("PVVNL", "Intelli"), ("DVVNL", "Genus"), ("DVVNL", "GMR"), ("MVVNL", "Intelli"),
          ("MVVNL", "Polaris"), ("PuVVNL", "Genus"), ("PuVVNL", "GMR")]
 CATS = ["Meter No & MF Matched", "Meter No Matched, MF Mismatched", "Meter No Mismatched",
-        "Division mismatch", "Subtation mismatch", "Mapping not done"]
+        "Division mismatch", "Substation mismatch", "Mapping not done"]
 
 
 def s(v):
@@ -50,9 +50,15 @@ def main():
         "a_feeder": m["AMISP feeder name"].map(s), "a_meter": m["AMISP Meter No."].map(s),
         "a_mf": m["AMISP MF"].map(s), "remark": m[pick("Remark_")].map(s),
         "d_remark": m[pick("Direct Matching Remark_")].map(s),
-        "match": m["Matching remark"].map(s), "lookup": m["Lookup by"].map(s) if "Lookup by" in cols else m["Lookup By"].map(s),
+        "match": m["Matching remark"].map(s),
+        # "Lookup By" (col AN) is how the feeder was searched: FBP Feeder / Meter No. / Not Found.
+        # ("Lookup by", col W, is blank when mapping is not done, so it must not be used here.)
+        "lookup": m["Lookup By"].map(s),
     })
     m = m[m.feeder != ""]
+    # older workbooks spelt these remarks "Subtation mismatch" / "Manully mapped"
+    for c in ("remark", "d_remark", "match"):
+        m[c] = m[c].str.replace("Subtation mismatch", "Substation mismatch").str.replace("Manully mapped", "Manually mapped")
     m.loc[m.remark == "", "remark"] = "Mapping not done"
     m.loc[m.d_remark == "", "d_remark"] = "Mapping not done"
     o = m[m.type.str.upper() == "OTHERS"]
