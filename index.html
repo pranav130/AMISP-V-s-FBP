@@ -65,7 +65,7 @@ svg.ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-wid
 .title h1{font:700 22px/1.2 var(--f-sans);letter-spacing:-.01em}
 .title p{margin:2px 0 0;color:var(--ink-2);font-size:13px}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
-.btn{display:inline-flex;gap:8px;align-items:center;font:600 13px var(--f-sans);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+.btn{display:inline-flex;gap:8px;align-items:center;font:600 13px var(--f-sans);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;text-decoration:none}
 .btn:hover{border-color:var(--ink-3)}
 .btn.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
 .btn.primary:hover{filter:brightness(1.08)}
@@ -266,6 +266,7 @@ tr.drill{cursor:pointer}
             <p>Feeder Bay Portal vs AMISP MDM feeder masters · division, substation, feeder, meter number and MF</p></div>
         </div>
         <div class="actions">
+          <a class="btn" href="AMISP_FBP_Mapping_Data.csv" download="AMISP_FBP_Mapping_Data.csv" title="Download full Mapping sheet CSV (26,017 rows)"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download Master CSV</a>
           <button class="btn primary" type="button" id="csvTop"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Export CSV</button>
           <button class="btn icon" type="button" id="theme" aria-label="Switch light or dark theme"><svg class="ic" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
         </div>
@@ -275,7 +276,7 @@ tr.drill{cursor:pointer}
         <span class="pill-s">Feeder Bay Portal: <b id="pFbp">—</b></span>
         <span class="pill-s">AMISP reports: <b id="pAmisp">—</b></span>
         <span class="pill-s">Status sheet: <b id="pSheet">—</b></span>
-        <span class="pill-s scope">Totals: All Discoms · Comparison: excl. KESCO</span>
+        <span class="pill-s scope">Scope: 4 Discoms · KESCO in status report only</span>
       </div>
     </header>
 
@@ -326,7 +327,7 @@ tr.drill{cursor:pointer}
           <div class="league-head">
             <div>
               <h3>Performance league table</h3>
-              <p class="note">Click a row to drill down one level · click headers to sort</p>
+              <p class="note">Match % = Meter &amp; MF matched ÷ portal feeders (type Others), on the selected matching basis · click a row to drill down · click headers to sort</p>
               <div id="leagueBreadcrumb" style="margin-top:6px;font-size:12px;color:var(--ink-2);display:flex;align-items:center;gap:6px;flex-wrap:wrap;"></div>
             </div>
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
@@ -379,7 +380,7 @@ tr.drill{cursor:pointer}
           <div class="league-head">
             <div>
               <h2 id="h-circles" style="font-size:16px">UPPCL Hierarchical Analysis</h2>
-              <p class="note">Explore feeder mapping performance across UPPCL's administrative hierarchy. Click any row to drill down. <span class="pill" style="background:var(--line-2);color:var(--ink-2);margin-left:4px" id="circleCount"></span></p>
+              <p class="note">Match % = Meter &amp; MF matched ÷ portal feeders (type Others), on the selected matching basis. Click any row to drill down. <span class="pill" style="background:var(--line-2);color:var(--ink-2);margin-left:4px" id="circleCount"></span></p>
               <div id="circleBreadcrumb" class="crumb-bar"></div>
             </div>
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
@@ -430,10 +431,17 @@ tr.drill{cursor:pointer}
           <div class="card"><h3>AMISP feeder master</h3><ul>
             <li>Feeder name: the name if it contains "_", else the code if it contains "_", else the code when the name is blank, else the name. Polaris uses Omninet columns first.</li>
             <li>TYPE: SPARE → Spare; INCOMER/INCOMING → Inc; names with "+" → Others; SUBSTATION / SUB STATION → SS; else Others.</li></ul></div>
+          <div class="card"><h3>Two match % bases</h3><ul>
+            <li><b>Overview cards, status bars and Status report</b>: Meter No &amp; MF matched ÷ AMISP MDM feeders of type Others (status sheet column 9 = 8 ÷ 5).</li>
+            <li><b>League table and Hierarchical Analysis</b>: Meter No &amp; MF matched ÷ portal feeders of type Others, because AMISP feeders cannot be split by portal zone, circle, division or substation.</li>
+            <li>The two bases differ because the portal and AMISP lists are not the same size; the Overview card shows both.</li></ul></div>
+          <div class="card"><h3>KESCO</h3><ul>
+            <li>KESCO's AMISP data is not in this workbook, so KESCO is left out of all comparisons and Overview figures.</li>
+            <li>The status report shows KESCO's portal feeders from the latest portal export; its AMISP and match figures are as entered in the status sheet.</li></ul></div>
           <div class="card"><h3>Monthly update</h3><ol>
-            <li>Run <code>update_amisp_master.py</code> on the new AMISP reports folder.</li>
-            <li>Open the workbook, press Ctrl+Alt+F9, refresh Sheet1, update the status sheet, save.</li>
-            <li>Run <code>build_dashboard_data.py</code> to rebuild <code>data.js</code>, then push.</li></ol></div>
+            <li>Put the new AMISP reports and the cleaned Feeder Bay Portal export in one folder.</li>
+            <li>Run <code>update_amisp_master.py</code>, then rebuild FBP Data, Mapping and the dated status sheet. The Sheet1 pivot refreshes itself when the workbook opens.</li>
+            <li>Run <code>build_dashboard_data.py</code> to rebuild <code>data.js</code>, then push <code>index.html</code>, <code>data.js</code> and <code>chart.umd.js</code>.</li></ol></div>
         </div>
       </section>
     </div>
@@ -442,7 +450,7 @@ tr.drill{cursor:pointer}
 </div>
 <div class="tip" id="tip" role="tooltip"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="chart.umd.js"></script><!-- Chart.js 4.4.1, kept in the repo -->
 <script src="data.js"></script>
 <script>
 (function(){
@@ -467,11 +475,11 @@ $("#pAmisp").textContent = D.meta.amisp_date;
 $("#pSheet").textContent = D.meta.summary_sheet;
 $("#sumSheet").textContent = D.meta.summary_sheet;
 $("#foot1").textContent = `Source: ${D.meta.workbook}`;
-$("#foot2").textContent = `Data as of ${D.meta.asof} · built ${D.meta.built} · ${fmt(D.counts.mapping_rows)} portal feeders · ${fmt(D.counts.master_rows)} AMISP meters`;
+$("#foot2").textContent = `Data as of ${D.meta.asof} · built ${D.meta.built} · ${fmt(D.counts.mapping_rows)} portal feeders and ${fmt(D.counts.master_rows)} AMISP meters (4 Discoms, excl. KESCO)`;
 $("#srcList").innerHTML = [
   `<li><b>Workbook</b>: ${esc(D.meta.workbook)}</li>`,
   `<li><b>Mapping</b>: ${fmt(D.counts.mapping_rows)} Feeder Bay Portal feeders (portal data ${esc(D.meta.fbp_date)}) matched against the AMISP master</li>`,
-  `<li><b>Sheet1</b>: pivot of directly matched Others feeders by status</li>`,
+  `<li><b>Sheet1</b>: pivot of directly matched Others feeders by status (refreshes when the workbook opens)</li>`,
   `<li><b>${esc(D.meta.summary_sheet)}</b>: status report, direct and manual tables</li>`,
   `<li><b>AMISP feeder master</b>: ${fmt(D.counts.master_rows)} meters from the AMISP reports of ${esc(D.meta.amisp_date)}</li>`].join("");
 
@@ -481,7 +489,7 @@ if (store.get("amisp-collapsed")==="1") app.classList.add("collapsed");
 $("#collapse").onclick = () => { app.classList.toggle("collapsed"); store.set("amisp-collapsed", app.classList.contains("collapsed")?"1":"0"); if (chVolumes) setTimeout(() => chVolumes.resize(), 220); };
 const PAGES = ["overview","report","sources","circles","exceptions","method"];
 /* which filters change the figures on each page */
-const FILTERS = {overview:["discom","amisp","view"], report:["view"], sources:["discom","amisp"], circles:["discom","amisp","zone","circle","division","substation","view"], exceptions:["discom","amisp","view"], method:["view"]};
+const FILTERS = {overview:["discom","amisp","view"], report:["view"], sources:["discom","amisp"], circles:["discom","amisp","zone","circle","division","substation","view"], exceptions:["discom","amisp","view"], method:[]};
 function show(p){
   if (!PAGES.includes(p)) p = "overview";
   document.querySelectorAll(".page").forEach(s => s.hidden = s.dataset.page!==p);
@@ -557,18 +565,20 @@ function legend(el, items){ el.innerHTML = items.map(i=>`<span><i style="backgro
 
 /* ---------- KPIs ---------- */
 function renderKpis(){
-  const tAll = sumRows(D.summary.filter(r=>r.section===S.view).filter(inSel));
   const rs = rowsFor(S.view).filter(inSel), t = sumRows(rs);
   const direct = sumRows(rowsFor("Direct").filter(inSel)), manual = sumRows(rowsFor("Manual").filter(inSel));
-  const scope = (S.discom||S.amisp) ? [S.discom, S.amisp].filter(Boolean).join(" · ") : "Totals incl. KESCO · comparison excl. KESCO";
+  const kes = D.summary.find(r=>r.discom==="KESCO" && r.section===S.view);
+  const showKes = kes && !S.discom && !S.amisp;
+  const portalOthers = SR.filter(inSel).reduce((a,r)=>a+(+r.feeders||0),0);
+  const scope = (S.discom||S.amisp) ? [S.discom, S.amisp].filter(Boolean).join(" · ") : "4 Discoms (excl. KESCO)";
   $("#ovNote").textContent = `${scope} · ${S.view==="Direct"?"direct matching":"direct + manual matching"} · as of ${D.meta.asof}`;
   const k = [
-    {k:"Portal feeders (FBP)", v:fmt(tAll.fbp_total), s:`${fmt(tAll.fbp_others)} excl. S/S, spare, incomer`, kc:"--brand-2"},
-    {k:"AMISP MDM meters", v:fmt(tAll.mdm_total), s:`${fmt(tAll.mdm_others)} feeders of type Others`, kc:"--c4"},
-    {k:"Meter No & MF matched", v:fp(pct(t.mtr_mf,t.mdm_others)), s:`${fmt(t.mtr_mf)} of ${fmt(t.mdm_others)} feeders`, kc:"--ok", vc:"--ok", bar:pct(t.mtr_mf,t.mdm_others)},
-    {k:"Feeder matched", v:fp(pct(t.matched,t.mdm_others)), s:`${fmt(t.matched)} · any meter state`, kc:"--c5"},
+    {k:"Portal feeders (FBP)", v:fmt(t.fbp_total), s: showKes ? `${fmt(t.fbp_total+kes.fbp_total)} incl. KESCO ${fmt(kes.fbp_total)}` : `${fmt(t.fbp_others)} excl. S/S, spare, incomer`, kc:"--brand-2"},
+    {k:"AMISP MDM meters", v:fmt(t.mdm_total), s:`${fmt(t.mdm_others)} feeders of type Others`, kc:"--c4"},
+    {k:"Meter No & MF matched", v:fp(pct(t.mtr_mf,t.mdm_others)), s:`${fmt(t.mtr_mf)} of ${fmt(t.mdm_others)} AMISP feeders · ${fp(pct(t.mtr_mf,portalOthers))} of ${fmt(portalOthers)} portal feeders`, kc:"--ok", vc:"--ok", bar:pct(t.mtr_mf,t.mdm_others)},
+    {k:"Feeder matched", v:fp(pct(t.matched,t.mdm_others)), s:`${fmt(t.matched)} of ${fmt(t.mdm_others)} AMISP feeders · any meter state`, kc:"--c5"},
     {k:"Added by manual mapping", v:"+"+fmt(manual.mtr_mf-direct.mtr_mf), s:`meter & MF matches beyond direct`, kc:"--warn"},
-    {k:"Not matched", v:fmt(t.not_matched), s:`${fp(pct(t.not_matched,t.mdm_others))} of AMISP feeders`, kc:"--bad", vc:"--bad"},
+    {k:"Not matched", v:fmt(t.not_matched), s:`${fp(pct(t.not_matched,t.mdm_others))} of AMISP feeders (status sheet col. 13)`, kc:"--bad", vc:"--bad"},
   ];
   $("#kpis").innerHTML = k.map(x=>`<div class="kpi" style="--kc:var(${x.kc});${x.vc?`--vc:var(${x.vc})`:""}"><div class="k">${esc(x.k)}</div><div class="v num">${esc(x.v)}</div><div class="s">${esc(x.s)}</div>${x.bar!=null?`<div class="meter"><b style="width:${Math.min(100,x.bar)}%"></b></div>`:""}</div>`).join("");
 }
@@ -608,15 +618,15 @@ function renderStatus(){
 const LC = [
   {k:"name", t:"Name"},
   {k:"parent", t:"Parent"},
-  {k:"fbp", t:"FBP Others", n:1},
-  {k:"mdm", t:"AMISP MDM", n:1},
-  {k:"matched", t:"Fdr Match", n:1},
+  {k:"feeders", t:"Portal feeders", n:1},
+  {k:"matched", t:"Fdr match", n:1},
   {k:"mtr_mf", t:"Mtr & MF", n:1},
   {k:"pct", t:"Match %", n:1},
   {k:"mf_mm", t:"MF MM", n:1},
   {k:"mtr_mm", t:"Meter MM", n:1},
   {k:"div_mm", t:"Div MM", n:1},
-  {k:"gap", t:"Not Matched", n:1}
+  {k:"ss_mm", t:"S/S MM", n:1},
+  {k:"not_done", t:"Not done", n:1}
 ];
 function getActiveLeagueLevel(){
   if (S.leagueManualLevel) return S.leagueManualLevel;
@@ -648,48 +658,30 @@ function renderLeagueTable(){
   document.querySelectorAll("#leagueLevelSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.level===level));
   renderLeagueBreadcrumbs(level);
 
-  let rows = [];
-  if (level==="discom" || level==="pair") {
-    const rs = rowsFor(S.view).filter(inSel);
-    const map = new Map();
-    rs.forEach(r => {
-      const name = level==="discom" ? r.discom : `${r.discom} · ${r.amisp}`;
-      const parent = level==="discom" ? DISCOM_FULL[r.discom]||"UPPCL" : r.discom;
-      if (!map.has(name)) map.set(name, {name, parent, discom:r.discom, amisp: level==="pair"?r.amisp:"", fbp:0, mdm:0, matched:0, mtr_mf:0, mf_mm:0, mtr_mm:0, div_mm:0, gap:0});
-      const it = map.get(name);
-      it.fbp += r.fbp_others; it.mdm += r.mdm_others; it.matched += r.matched; it.mtr_mf += r.mtr_mf;
-      it.mf_mm += r.mf_mm; it.mtr_mm += r.mtr_mm; it.div_mm += r.div_mm; it.gap += Math.max(0, r.not_matched);
-    });
-    rows = [...map.values()].map(x => ({...x, pct: pct(x.mtr_mf, x.mdm)}));
-  } else {
-    const circ = D.circles.filter(r => inSel(r) && (!S.zone || r.zone===S.zone));
-    const map = new Map();
-    circ.forEach(r => {
-      const name = level==="zone" ? r.zone : r.circle;
-      const parent = level==="zone" ? r.discom : `${r.zone} (${r.amisp})`;
-      const key = level==="zone" ? `${r.discom}|${name}` : `${r.discom}|${r.amisp}|${r.zone}|${name}`;
-      if (!map.has(key)) map.set(key, {name, parent, discom:r.discom, amisp:r.amisp, zone:r.zone, fbp:0, mdm:0, matched:0, mtr_mf:0, mf_mm:0, mtr_mm:0, div_mm:0, gap:0});
-      const it = map.get(key);
-      const mfMm = r["Meter No Matched, MF Mismatched"]||0;
-      const mtrMm = r["Meter No Mismatched"]||0;
-      const mtrMf = r["Meter No & MF Matched"]||0;
-      const divMm = r["Division mismatch"]||0;
-      const ssMm = r["Subtation mismatch"]||0;
-      const notDone = r["Mapping not done"]||0;
-      it.fbp += r.feeders;
-      it.mdm += r.feeders;
-      it.matched += (mtrMf + mfMm + mtrMm);
-      it.mtr_mf += mtrMf;
-      it.mf_mm += mfMm;
-      it.mtr_mm += mtrMm;
-      it.div_mm += divMm;
-      it.gap += (ssMm + notDone);
-    });
-    rows = [...map.values()].map(x => ({...x, pct: pct(x.mtr_mf, x.fbp)}));
-  }
+  /* every level uses the same base: portal feeders of type Others, on the selected matching basis */
+  const pfx = S.view==="Direct" ? "d_" : "";
+  const base = SR.filter(r => inSel(r) && (!S.zone || r.zone===S.zone));
+  const map = new Map();
+  base.forEach(r => {
+    let name, parent, key;
+    if (level==="discom") { name=r.discom; parent=DISCOM_FULL[r.discom]||"UPPCL"; key=name; }
+    else if (level==="pair") { name=`${r.discom} · ${r.amisp}`; parent=r.discom; key=name; }
+    else if (level==="zone") { name=r.zone; parent=r.discom; key=`${r.discom}|${r.zone}`; }
+    else { name=r.circle; parent=`${r.zone} (${r.amisp})`; key=`${r.discom}|${r.amisp}|${r.zone}|${r.circle}`; }
+    if (!map.has(key)) map.set(key, {name, parent, discom:r.discom, amisp:r.amisp, zone:r.zone, feeders:0, mtr_mf:0, mf_mm:0, mtr_mm:0, div_mm:0, ss_mm:0, not_done:0});
+    const it = map.get(key);
+    it.feeders += (+r.feeders||0);
+    it.mtr_mf += (+r[pfx+"Meter No & MF Matched"]||0);
+    it.mf_mm += (+r[pfx+"Meter No Matched, MF Mismatched"]||0);
+    it.mtr_mm += (+r[pfx+"Meter No Mismatched"]||0);
+    it.div_mm += (+r[pfx+"Division mismatch"]||0);
+    it.ss_mm += (+r[pfx+"Substation mismatch"]||0);
+    it.not_done += (+r[pfx+"Mapping not done"]||0);
+  });
+  const rows = [...map.values()].map(x => ({...x, matched: x.mtr_mf+x.mf_mm+x.mtr_mm, pct: pct(x.mtr_mf, x.feeders)}));
 
   const {k, dir} = S.leagueSort;
-  const colCfg = LC.find(c => c.k===k) || LC[6];
+  const colCfg = LC.find(c => c.k===k) || LC[5];
   rows.sort((a,b) => colCfg.n ? (a[k]-b[k])*dir : String(a[k]).localeCompare(String(b[k]))*dir);
   S.leagueCsv = {level, rows};
 
@@ -701,20 +693,21 @@ function renderLeagueTable(){
   });
 
   const pillCls = p => p>=95 ? "p-ok" : p>=85 ? "p-warn" : "p-bad";
-  $("#leagueBody").innerHTML = rows.length ? rows.map((r, idx) => `
-    <tr class="drill" data-idx="${idx}" title="Click to drill down">
-      <td><b>${esc(r.name)}</b></td>
-      <td class="muted">${esc(r.parent)}</td>
-      <td class="n">${fmt(r.fbp)}</td>
-      <td class="n">${fmt(r.mdm)}</td>
+  const cells = r => `
+      <td class="n">${fmt(r.feeders)}</td>
       <td class="n">${fmt(r.matched)}</td>
       <td class="n">${fmt(r.mtr_mf)}</td>
       <td class="n"><span class="pill ${pillCls(r.pct)}">${fp(r.pct)}</span></td>
       <td class="n">${fmt(r.mf_mm)}</td>
       <td class="n">${fmt(r.mtr_mm)}</td>
       <td class="n">${fmt(r.div_mm)}</td>
-      <td class="n" style="${r.gap>0?"color:var(--bad);font-weight:600":""}">${fmt(r.gap)}</td>
-    </tr>`).join("") : `<tr><td colspan="11" class="muted">No rows match the current filter.</td></tr>`;
+      <td class="n">${fmt(r.ss_mm)}</td>
+      <td class="n" style="${r.not_done>0?"color:var(--bad);font-weight:600":""}">${fmt(r.not_done)}</td>`;
+  $("#leagueBody").innerHTML = rows.length ? rows.map((r, idx) => `
+    <tr class="drill" data-idx="${idx}" title="Click to drill down">
+      <td><b>${esc(r.name)}</b></td>
+      <td class="muted">${esc(r.parent)}</td>${cells(r)}
+    </tr>`).join("") : `<tr><td colspan="${LC.length}" class="muted">No rows match the current filter.</td></tr>`;
 
   $("#leagueBody").querySelectorAll("tr.drill").forEach(tr => tr.onclick = () => {
     const r = rows[+tr.dataset.idx];
@@ -722,24 +715,15 @@ function renderLeagueTable(){
     if (level==="discom") { S.discom = r.discom; $("#fDiscom").value = r.discom; S.leagueManualLevel = "pair"; }
     else if (level==="pair") { S.discom = r.discom; S.amisp = r.amisp; $("#fDiscom").value = r.discom; $("#fAmisp").value = r.amisp; S.leagueManualLevel = "zone"; }
     else if (level==="zone") { S.discom = r.discom; S.zone = r.zone; $("#fDiscom").value = r.discom; S.leagueManualLevel = "circle"; }
-    else if (level==="circle") { S.discom = r.discom; S.amisp = r.amisp; $("#fDiscom").value = r.discom; $("#fAmisp").value = r.amisp; S.excSearch = r.name; $("#excSearch").value = r.name; show("exceptions"); location.hash = "#exceptions"; render(); return; }
+    else { S.discom = r.discom; S.amisp = r.amisp; $("#fDiscom").value = r.discom; $("#fAmisp").value = r.amisp; S.excSearch = r.name; $("#excSearch").value = r.name; show("exceptions"); location.hash = "#exceptions"; render(); return; }
     render();
   });
 
-  const tot = rows.reduce((a,r) => ({fbp:a.fbp+r.fbp, mdm:a.mdm+r.mdm, matched:a.matched+r.matched, mtr_mf:a.mtr_mf+r.mtr_mf, mf_mm:a.mf_mm+r.mf_mm, mtr_mm:a.mtr_mm+r.mtr_mm, div_mm:a.div_mm+r.div_mm, gap:a.gap+r.gap}), {fbp:0,mdm:0,matched:0,mtr_mf:0,mf_mm:0,mtr_mm:0,div_mm:0,gap:0});
-  const totPct = pct(tot.mtr_mf, tot.mdm || tot.fbp);
+  const tot = rows.reduce((a,r) => { ["feeders","matched","mtr_mf","mf_mm","mtr_mm","div_mm","ss_mm","not_done"].forEach(x => a[x]+=r[x]); return a; }, {feeders:0,matched:0,mtr_mf:0,mf_mm:0,mtr_mm:0,div_mm:0,ss_mm:0,not_done:0});
+  tot.pct = pct(tot.mtr_mf, tot.feeders);
   $("#leagueFoot").innerHTML = `<tr class="grand">
     <td>Total (${rows.length})</td>
-    <td>${esc(level.toUpperCase())}</td>
-    <td class="n">${fmt(tot.fbp)}</td>
-    <td class="n">${fmt(tot.mdm)}</td>
-    <td class="n">${fmt(tot.matched)}</td>
-    <td class="n">${fmt(tot.mtr_mf)}</td>
-    <td class="n"><span class="pill ${pillCls(totPct)}">${fp(totPct)}</span></td>
-    <td class="n">${fmt(tot.mf_mm)}</td>
-    <td class="n">${fmt(tot.mtr_mm)}</td>
-    <td class="n">${fmt(tot.div_mm)}</td>
-    <td class="n">${fmt(tot.gap)}</td>
+    <td>${esc(level==="pair"?"DISCOM · AMISP":level.toUpperCase())}</td>${cells(tot)}
   </tr>`;
 }
 document.querySelectorAll("#leagueLevelSeg button").forEach(b => b.onclick = () => { S.leagueManualLevel = b.dataset.level; renderLeagueTable(); });
@@ -810,7 +794,7 @@ function getCircleLevel(){
 }
 function renderCircleBreadcrumbs(level){
   const el = $("#circleBreadcrumb");
-  const parts = [`<span class="league-crumb" data-ccrumb="root" title="Reset to all Discoms">🏠 Uttar Pradesh</span>`];
+  const parts = [`<span class="league-crumb" data-ccrumb="root" title="Reset to all Discoms">Uttar Pradesh</span>`];
   if (S.discom) parts.push(`<span class="muted">›</span><span class="league-crumb" data-ccrumb="discom">${esc(S.discom)}</span>`);
   if (S.zone) parts.push(`<span class="muted">›</span><span class="league-crumb" data-ccrumb="zone">${esc(S.zone)}</span>`);
   if (S.circle) parts.push(`<span class="muted">›</span><span class="league-crumb" data-ccrumb="circle">${esc(S.circle)}</span>`);
@@ -868,7 +852,7 @@ function renderCircles(){
     g.mf_mm += (+r[pfx+"Meter No Matched, MF Mismatched"]||0);
     g.mtr_mm += (+r[pfx+"Meter No Mismatched"]||0);
     g.div_mm += (+r[pfx+"Division mismatch"]||0);
-    g.ss_mm += (+r[pfx+"Subtation mismatch"]||0);
+    g.ss_mm += (+r[pfx+"Substation mismatch"]||0);
     g.not_done += (+r[pfx+"Mapping not done"]||0);
   });
 
@@ -947,7 +931,7 @@ $("#circleSearch").oninput = e => {S.circleSearch=e.target.value; renderCircles(
 /* ---------- exceptions ---------- */
 const EC = D.exceptions.cols, ER = D.exceptions.rows.map(r=>Object.fromEntries(EC.map((c,i)=>[c,r[i]])));
 const curRemark = r => S.view==="Direct" && r.d_remark ? r.d_remark : r.remark;
-const EXC_CATS = [["Mapping not done","--c6"],["Subtation mismatch","--c3"],["Meter No Mismatched","--c3"],["Meter No Matched, MF Mismatched","--c2"],["Division mismatch","--c4"]];
+const EXC_CATS = [["Mapping not done","--c6"],["Substation mismatch","--c3"],["Meter No Mismatched","--c3"],["Meter No Matched, MF Mismatched","--c2"],["Division mismatch","--c4"]];
 const remarkPill = r => { const c = r==="Meter No Matched, MF Mismatched"||r==="Division mismatch" ? "p-warn" : "p-bad"; return `<span class="pill ${c}">${esc(r)}</span>`; };
 function excFiltered(){
   const q = S.excSearch.toLowerCase();
