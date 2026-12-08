@@ -437,7 +437,8 @@ tr.drill{cursor:pointer}
             <li>The two bases differ because the portal and AMISP lists are not the same size; the Overview card shows both.</li></ul></div>
           <div class="card"><h3>KESCO</h3><ul>
             <li>KESCO is compared feeder by feeder like the other four Discoms, from its Genus report and the portal export.</li>
-            <li>KESCO's Genus report gives feeder and substation names without the portal's "_code" part, so none of its feeders match exactly. It shows 0 in Direct view; its matches appear in Direct + manual.</li></ul></div>
+            <li>KESCO's Genus report gives feeder and substation names without the portal's "_code" part, so none of its feeders can match exactly. Its manual-match figures are therefore shown in the Direct view too, as in the status sheet's Direct table (row 17 = row 40).</li>
+            <li>The Sheet1 pivot counts exact matches only, so KESCO is not in it.</li></ul></div>
           <div class="card"><h3>Monthly update</h3><ol>
             <li>Put the new AMISP reports and the cleaned Feeder Bay Portal export in one folder.</li>
             <li>Run <code>update_amisp_master.py</code>, then rebuild FBP Data, Mapping and the dated status sheet. The Sheet1 pivot refreshes itself when the workbook opens.</li>

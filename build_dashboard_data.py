@@ -61,6 +61,9 @@ def main():
         m[c] = m[c].str.replace("Subtation mismatch", "Substation mismatch").str.replace("Manully mapped", "Manually mapped")
     m.loc[m.remark == "", "remark"] = "Mapping not done"
     m.loc[m.d_remark == "", "d_remark"] = "Mapping not done"
+    # KESCO's AMISP report has no feeder/substation codes, so it can never match the portal names exactly.
+    # As in the status sheet's Direct table (row 17 = row 40), KESCO's Direct figures are its manual-match figures.
+    m.loc[m.discom == "KESCO", "d_remark"] = m.loc[m.discom == "KESCO", "remark"]
     o = m[m.type.str.upper() == "OTHERS"]
 
     # circles (Others feeders, all matching = manual view)
