@@ -2,7 +2,7 @@
 Build data.js for the AMISP Feeder Mapping Dashboard from the comparison workbook.
 
 Usage:
-    python build_dashboard_data.py "comparison OTHER THAN KESCO_Nov.xlsx" --asof 24.11.2026 [--summary-sheet 24.11.2026]
+    python build_dashboard_data.py "AMISP vs FBP Comparison - UPPCL.xlsx" --asof 08.12.2026 [--summary-sheet 24.11.2026]
 
 Open the workbook in Excel once and save it first (so Mapping's formulas are recalculated),
 then run this, then push index.html + data.js to GitHub.
@@ -11,11 +11,11 @@ Requires: pip install pandas openpyxl
 import argparse, json, datetime, re
 import pandas as pd, openpyxl
 
-DISCOM = {"PASCHIMANCHAL": "PVVNL", "DAKSHINANCHAL": "DVVNL", "MADHYANCHAL": "MVVNL", "POORVANCHAL": "PuVVNL"}
+DISCOM = {"PASCHIMANCHAL": "PVVNL", "DAKSHINANCHAL": "DVVNL", "MADHYANCHAL": "MVVNL", "POORVANCHAL": "PuVVNL", "KESCO": "KESCO"}
 AMISP = {"INTELLI": "Intelli", "INTELI": "Intelli", "GENUS": "Genus", "GMR": "GMR", "POLARIS": "Polaris"}
-MASTER_DISCOM = {"PVVNL": "PVVNL", "DVVNL": "DVVNL", "MVVNL": "MVVNL", "PUVVNL": "PuVVNL"}
+MASTER_DISCOM = {"PVVNL": "PVVNL", "DVVNL": "DVVNL", "MVVNL": "MVVNL", "PUVVNL": "PuVVNL", "KESCO": "KESCO"}
 ORDER = [("PVVNL", "Intelli"), ("DVVNL", "Genus"), ("DVVNL", "GMR"), ("MVVNL", "Intelli"),
-         ("MVVNL", "Polaris"), ("PuVVNL", "Genus"), ("PuVVNL", "GMR")]
+         ("MVVNL", "Polaris"), ("PuVVNL", "Genus"), ("PuVVNL", "GMR"), ("KESCO", "Genus")]
 CATS = ["Meter No & MF Matched", "Meter No Matched, MF Mismatched", "Meter No Mismatched",
         "Division mismatch", "Substation mismatch", "Mapping not done"]
 
@@ -115,8 +115,7 @@ def main():
                    "fbp_total": vals["C"], "mdm_total": vals["D"], "fbp_others": vals["E"], "mdm_others": vals["F"],
                    "mtr_mf": vals["I"], "mf_mm": vals["K"], "mtr_mm": vals["L"], "div_mm": vals["M"]}
             row["matched"] = row["mtr_mf"] + row["mf_mm"] + row["mtr_mm"]
-            nval = num(grid[(r, 14)])
-            row["not_matched"] = int(nval) if (disc == "KESCO" and nval is not None) else row["mdm_others"] - row["matched"] - row["div_mm"]
+            row["not_matched"] = row["mdm_others"] - row["matched"] - row["div_mm"]
             summary.append(row)
 
     data = {

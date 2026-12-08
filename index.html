@@ -266,7 +266,7 @@ tr.drill{cursor:pointer}
             <p>Feeder Bay Portal vs AMISP MDM feeder masters · division, substation, feeder, meter number and MF</p></div>
         </div>
         <div class="actions">
-          <a class="btn" href="comparison_OTHER_THAN_KESCO_Nov_CSVs.zip" download="comparison OTHER THAN KESCO_Nov_CSVs.zip" title="Download all 8 workbook sheets as CSVs in a .zip archive"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download All Sheets (CSV .zip)</a>
+          <a class="btn" href="AMISP_vs_FBP_Comparison_UPPCL_CSVs.zip" download="AMISP vs FBP Comparison - UPPCL_CSVs.zip" title="Download all 8 workbook sheets as CSVs in a .zip archive"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download All Sheets (CSV .zip)</a>
           <button class="btn primary" type="button" id="csvTop"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Export CSV</button>
           <button class="btn icon" type="button" id="theme" aria-label="Switch light or dark theme"><svg class="ic" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
         </div>
@@ -276,7 +276,7 @@ tr.drill{cursor:pointer}
         <span class="pill-s">Feeder Bay Portal: <b id="pFbp">—</b></span>
         <span class="pill-s">AMISP reports: <b id="pAmisp">—</b></span>
         <span class="pill-s">Status sheet: <b id="pSheet">—</b></span>
-        <span class="pill-s scope">Scope: 4 Discoms · KESCO in status report only</span>
+        <span class="pill-s scope">Scope: all 5 Discoms incl. KESCO</span>
       </div>
     </header>
 
@@ -352,7 +352,7 @@ tr.drill{cursor:pointer}
 
       <!-- 2 Status report -->
       <section class="page" id="p-report" data-page="report" aria-labelledby="h-report" hidden>
-        <div class="page-head"><div><h2 id="h-report">Status report · sheet <span id="sumSheet">—</span></h2><p>The workbook's summary sheet with Discom totals and the UPPCL total. KESCO is carried as entered in the sheet.</p></div><button class="btn" type="button" id="csvReport"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download CSV</button></div>
+        <div class="page-head"><div><h2 id="h-report">Status report · sheet <span id="sumSheet">—</span></h2><p>The workbook's summary sheet with Discom totals and the UPPCL total.</p></div><button class="btn" type="button" id="csvReport"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download CSV</button></div>
         <div class="tscroll"><table id="reportTable"></table></div>
       </section>
 
@@ -436,8 +436,8 @@ tr.drill{cursor:pointer}
             <li><b>League table and Hierarchical Analysis</b>: Meter No &amp; MF matched ÷ portal feeders of type Others, because AMISP feeders cannot be split by portal zone, circle, division or substation.</li>
             <li>The two bases differ because the portal and AMISP lists are not the same size; the Overview card shows both.</li></ul></div>
           <div class="card"><h3>KESCO</h3><ul>
-            <li>KESCO's AMISP data is not in this workbook, so KESCO is left out of all comparisons and Overview figures.</li>
-            <li>The status report shows KESCO's portal feeders from the latest portal export; its AMISP and match figures are as entered in the status sheet.</li></ul></div>
+            <li>KESCO is compared feeder by feeder like the other four Discoms, from its Genus report and the portal export.</li>
+            <li>KESCO's Genus report gives feeder and substation names without the portal's "_code" part, so none of its feeders match exactly. It shows 0 in Direct view; its matches appear in Direct + manual.</li></ul></div>
           <div class="card"><h3>Monthly update</h3><ol>
             <li>Put the new AMISP reports and the cleaned Feeder Bay Portal export in one folder.</li>
             <li>Run <code>update_amisp_master.py</code>, then rebuild FBP Data, Mapping and the dated status sheet. The Sheet1 pivot refreshes itself when the workbook opens.</li>
@@ -475,7 +475,7 @@ $("#pAmisp").textContent = D.meta.amisp_date;
 $("#pSheet").textContent = D.meta.summary_sheet;
 $("#sumSheet").textContent = D.meta.summary_sheet;
 $("#foot1").textContent = `Source: ${D.meta.workbook}`;
-$("#foot2").textContent = `Data as of ${D.meta.asof} · built ${D.meta.built} · ${fmt(D.counts.mapping_rows)} portal feeders and ${fmt(D.counts.master_rows)} AMISP meters (4 Discoms, excl. KESCO)`;
+$("#foot2").textContent = `Data as of ${D.meta.asof} · built ${D.meta.built} · ${fmt(D.counts.mapping_rows)} portal feeders and ${fmt(D.counts.master_rows)} AMISP meters (all 5 Discoms incl. KESCO)`;
 $("#srcList").innerHTML = [
   `<li><b>Workbook</b>: ${esc(D.meta.workbook)}</li>`,
   `<li><b>Mapping</b>: ${fmt(D.counts.mapping_rows)} Feeder Bay Portal feeders (portal data ${esc(D.meta.fbp_date)}) matched against the AMISP master</li>`,
@@ -553,7 +553,7 @@ function hideTip(){tip.style.opacity=0;}
 document.addEventListener("mousemove", e => {const t=e.target.closest("[data-tip]"); if(t) showTip(e, t.dataset.tip); else hideTip();});
 
 /* ---------- helpers ---------- */
-function rowsFor(section){ return D.summary.filter(r=>r.section===section && r.discom!=="KESCO"); }
+function rowsFor(section){ return D.summary.filter(r=>r.section===section); }
 function sumRows(rs){ const k=["fbp_total","mdm_total","fbp_others","mdm_others","mtr_mf","mf_mm","mtr_mm","div_mm","matched","not_matched"]; const o={}; k.forEach(x=>o[x]=rs.reduce((s,r)=>s+(r[x]||0),0)); return o; }
 function sortOrder(a,b){ return ORDER.indexOf(a.discom+"|"+a.amisp)-ORDER.indexOf(b.discom+"|"+b.amisp); }
 function stackRow(label, sub, parts, total, extraCls=""){
@@ -567,13 +567,11 @@ function legend(el, items){ el.innerHTML = items.map(i=>`<span><i style="backgro
 function renderKpis(){
   const rs = rowsFor(S.view).filter(inSel), t = sumRows(rs);
   const direct = sumRows(rowsFor("Direct").filter(inSel)), manual = sumRows(rowsFor("Manual").filter(inSel));
-  const kes = D.summary.find(r=>r.discom==="KESCO" && r.section===S.view);
-  const showKes = kes && !S.discom && !S.amisp;
   const portalOthers = SR.filter(inSel).reduce((a,r)=>a+(+r.feeders||0),0);
-  const scope = (S.discom||S.amisp) ? [S.discom, S.amisp].filter(Boolean).join(" · ") : "4 Discoms (excl. KESCO)";
+  const scope = (S.discom||S.amisp) ? [S.discom, S.amisp].filter(Boolean).join(" · ") : "All 5 Discoms";
   $("#ovNote").textContent = `${scope} · ${S.view==="Direct"?"direct matching":"direct + manual matching"} · as of ${D.meta.asof}`;
   const k = [
-    {k:"Portal feeders (FBP)", v:fmt(t.fbp_total), s: showKes ? `${fmt(t.fbp_total+kes.fbp_total)} incl. KESCO ${fmt(kes.fbp_total)}` : `${fmt(t.fbp_others)} excl. S/S, spare, incomer`, kc:"--brand-2"},
+    {k:"Portal feeders (FBP)", v:fmt(t.fbp_total), s:`${fmt(t.fbp_others)} excl. S/S, spare, incomer`, kc:"--brand-2"},
     {k:"AMISP MDM meters", v:fmt(t.mdm_total), s:`${fmt(t.mdm_others)} feeders of type Others`, kc:"--c4"},
     {k:"Meter No & MF matched", v:fp(pct(t.mtr_mf,t.mdm_others)), s:`${fmt(t.mtr_mf)} of ${fmt(t.mdm_others)} AMISP feeders · ${fp(pct(t.mtr_mf,portalOthers))} of ${fmt(portalOthers)} portal feeders`, kc:"--ok", vc:"--ok", bar:pct(t.mtr_mf,t.mdm_others)},
     {k:"Feeder matched", v:fp(pct(t.matched,t.mdm_others)), s:`${fmt(t.matched)} of ${fmt(t.mdm_others)} AMISP feeders · any meter state`, kc:"--c5"},
@@ -747,7 +745,7 @@ function renderReport(){
   groups.forEach(g => {
     const gr = rs.filter(r=>r.discom===g).sort(sortOrder);
     gr.forEach(r => { all.push(r); out.push([r.discom, r.amisp, ...csvVals(r)]); body += `<tr><td>${esc(r.discom)}</td><td>${esc(r.amisp)}</td>${cols.map(c=>cell(r,c[0])).join("")}</tr>`; });
-    if (gr.length>1 || g!=="KESCO"){ const t=sumRows(gr); out.push([g+" total", "", ...csvVals(t)]); body += `<tr class="sub"><td colspan="2">${esc(g)} total</td>${cols.map(c=>cell(t,c[0])).join("")}</tr>`; }
+    { const t=sumRows(gr); out.push([g+" total", "", ...csvVals(t)]); body += `<tr class="sub"><td colspan="2">${esc(g)} total</td>${cols.map(c=>cell(t,c[0])).join("")}</tr>`; }
   });
   const T = sumRows(all);
   out.push(["UPPCL total", "", ...csvVals(T)]);

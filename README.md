@@ -12,13 +12,13 @@ Static dashboard (GitHub Pages ready): `index.html` + `data.js`. No server or bu
 1. Update the workbook (`update_amisp_master.py`, new FBP Data, Mapping, dated status sheet); the Sheet1 pivot refreshes when the workbook opens.
 2. Regenerate the data (put the summary sheet date as `--asof`):
    ```
-   python build_dashboard_data.py "C:\Users\HP\Desktop\AMISP -SHEET-Updation\comparison OTHER THAN KESCO_Nov.xlsx" --asof 24.11.2026
+   python build_dashboard_data.py "C:\Users\HP\Desktop\AMISP -SHEET-Updation\AMISP vs FBP Comparison - UPPCL.xlsx" --asof 08.12.2026
    ```
    (It picks the sheet named like `dd.mm.yyyy` as the status report; use `--summary-sheet` to name it explicitly.)
 3. Commit and push `index.html`, `data.js` and `chart.umd.js`:
    ```
    git add index.html data.js chart.umd.js
-   git commit -m "AMISP dashboard data 24.11.2026"
+   git commit -m "AMISP dashboard data 08.12.2026"
    git push
    ```
 4. GitHub → repo Settings → Pages → Deploy from branch `main`, folder `/ (root)` (first time only).
